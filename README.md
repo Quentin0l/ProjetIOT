@@ -26,20 +26,3 @@ La carte expose le service standard **Environmental Sensing (`0x181A`)**. Les va
 
 Exemple : la température `B2 08` → `0x08B2` = 2226 → 22,26 °C.
 
-## Travailler à plusieurs machines
-
-Première fois, sur chaque machine :
-
-```bash
-git clone https://github.com/Quentin0l/ProjetIOT.git
-```
-
-Ensuite, à chaque séance :
-
-```bash
-git pull                     # récupérer le travail des autres
-# ... travailler dans son dossier ...
-git add <son-dossier>
-git commit -m "Ce qui a changé"
-git push
-```
