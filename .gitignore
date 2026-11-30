@@ -1,0 +1,27 @@
+# --- macOS / éditeurs ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Firmware STM32 (fichiers de compilation, régénérés à chaque build) ---
+firmware/STM32CubeIDE/Debug/
+firmware/STM32CubeIDE/Release/
+*.launch
+
+# --- Site web / base de données ---
+node_modules/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Node-RED (identifiants MQTT etc. : ne jamais publier) ---
+*_cred.json
+.config.*.json
+.flows*.json.backup
