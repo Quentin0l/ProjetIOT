@@ -1,0 +1,5 @@
+{
+  "cle_api": "xkeysib-VOTRE-CLE-API",
+  "expediteur": "adresse-verifiee-dans-brevo@exemple.fr",
+  "destinataire": "conservateur@exemple.fr"
+}

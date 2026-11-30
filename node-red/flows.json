@@ -1,0 +1,1005 @@
+[
+  {
+    "id": "98a95b8896147b06",
+    "type": "tab",
+    "label": "Flow 1",
+    "disabled": false,
+    "info": "",
+    "env": [
+      {
+        "name": "CODE_CONSERVATEUR",
+        "value": "CHANGEZ-MOI",
+        "type": "str"
+      }
+    ]
+  },
+  {
+    "id": "bfb58fe0efbc3f70",
+    "type": "Generic BLE",
+    "localName": "BlueNRG",
+    "address": "c4:18:ff:29:ce:98",
+    "uuid": "c418ff29ce98",
+    "muteNotifyEvents": false,
+    "operationTimeout": "",
+    "characteristics": [
+      {
+        "uuid": "2a05",
+        "name": "Service Changed",
+        "type": "org.bluetooth.characteristic.gatt.service_changed",
+        "notifiable": false,
+        "readable": false,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "2a00",
+        "name": "Device Name",
+        "type": "org.bluetooth.characteristic.gap.device_name",
+        "notifiable": false,
+        "readable": true,
+        "writable": true,
+        "writeWithoutResponse": true
+      },
+      {
+        "uuid": "2a01",
+        "name": "Appearance",
+        "type": "org.bluetooth.characteristic.gap.appearance",
+        "notifiable": false,
+        "readable": true,
+        "writable": true,
+        "writeWithoutResponse": true
+      },
+      {
+        "uuid": "2a04",
+        "name": "Peripheral Preferred Connection Parameters",
+        "type": "org.bluetooth.characteristic.gap.peripheral_preferred_connection_parameters",
+        "notifiable": false,
+        "readable": true,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "00140000000111e1ac360002a5d5c51b",
+        "name": "<Unnamed>",
+        "type": "(Custom Type)",
+        "notifiable": true,
+        "readable": true,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "00e00000000111e1ac360002a5d5c51b",
+        "name": "<Unnamed>",
+        "type": "(Custom Type)",
+        "notifiable": true,
+        "readable": false,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "00000100000111e1ac360002a5d5c51b",
+        "name": "<Unnamed>",
+        "type": "(Custom Type)",
+        "notifiable": true,
+        "readable": false,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "2a6e",
+        "name": "Temperature",
+        "type": "org.bluetooth.characteristic.temperature",
+        "notifiable": true,
+        "readable": true,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "2a6f",
+        "name": "Humidity",
+        "type": "org.bluetooth.characteristic.humidity",
+        "notifiable": true,
+        "readable": true,
+        "writable": false,
+        "writeWithoutResponse": false
+      },
+      {
+        "uuid": "a10748d4769f430c94c0a16af88fea28",
+        "name": "<Unnamed>",
+        "type": "(Custom Type)",
+        "notifiable": true,
+        "readable": true,
+        "writable": false,
+        "writeWithoutResponse": false
+      }
+    ]
+  },
+  {
+    "id": "6ded6f6bd929d639",
+    "type": "mqtt-broker",
+    "name": "",
+    "broker": "NOM-DU-PC.local",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "67c3a25ac72d86c4",
+    "type": "mongodb",
+    "hostname": "NOM-DU-PC.local",
+    "topology": "direct",
+    "connectOptions": "",
+    "port": "27017",
+    "db": "iot",
+    "name": ""
+  },
+  {
+    "id": "c92ed9fb60ff7f72",
+    "type": "Generic BLE in",
+    "z": "98a95b8896147b06",
+    "name": "capteurs",
+    "genericBle": "bfb58fe0efbc3f70",
+    "useString": false,
+    "notification": true,
+    "x": 500,
+    "y": 120,
+    "wires": [
+      [
+        "4c48912df82f6645",
+        "c2c35f51e966d089",
+        "57615343293d5e5e",
+        "5280e7f7bccff762",
+        "84f883f9e95dc322"
+      ]
+    ]
+  },
+  {
+    "id": "6da8ba726afcda8c",
+    "type": "inject",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "5",
+    "topic": "",
+    "payload": "{\"notify\":true,\"period\":0}",
+    "payloadType": "json",
+    "x": 50,
+    "y": 180,
+    "wires": [
+      [
+        "40583152199009bd"
+      ]
+    ]
+  },
+  {
+    "id": "4c48912df82f6645",
+    "type": "debug",
+    "z": "98a95b8896147b06",
+    "name": "debug 1",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 720,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "c2c35f51e966d089",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Temp_extract",
+    "func": "// Température (HTS221) : caractéristique 0x2A6E, int16 little-endian en 0,01 °C\nconst UUID = \"2a6e\";\n\n// Le node BLE peut donner l'UUID court (\"2a6e\") ou complet (\"00002a6e0000...\")\nfunction trouver(chars, uuid) {\n    for (const k in chars) {\n        const u = k.replace(/-/g, \"\").toLowerCase();\n        if (u === uuid || u === \"0000\" + uuid + \"00001000800000805f9b34fb\") return chars[k];\n    }\n}\n\nconst chars = msg.payload && msg.payload.characteristics;\nconst b = chars && trouver(chars, UUID);\nif (!b) return null;          // message \"connected\" ou autre caractéristique\n\nlet t = b[0] | (b[1] << 8);\nif (t > 32767) t -= 65536;    // int16 signé (températures négatives)\n\nmsg.payload = t / 100;        // °C, ex : 21.7\nmsg.topic = \"temp\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 760,
+    "y": 120,
+    "wires": [
+      [
+        "d1a101c486f617fe",
+        "097443a481e09c78",
+        "2d69225633900767",
+        "53878e86a367d917",
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "d1a101c486f617fe",
+    "type": "debug",
+    "z": "98a95b8896147b06",
+    "name": "debug 2",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1560,
+    "y": 20,
+    "wires": []
+  },
+  {
+    "id": "57615343293d5e5e",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Hum_extract",
+    "func": "// Pression (LPS22HB) : caractéristique 0x2A6D, uint32 little-endian en 0,1 Pa\nconst UUID = \"2a6f\";\n\nfunction trouver(chars, uuid) {\n    for (const k in chars) {\n        const u = k.replace(/-/g, \"\").toLowerCase();\n        if (u === uuid || u === \"0000\" + uuid + \"00001000800000805f9b34fb\") return chars[k];\n    }\n}\n\nconst chars = msg.payload && msg.payload.characteristics;\nconst b = chars && trouver(chars, UUID);\nif (!b) return null;\n\nconst v = b[0] | (b[1] << 8);   // uint16 little-endian, en 0,01 %\nmsg.payload = v / 100;          // % d'humidité, ex : 52.8\nmsg.topic = \"hum\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 710,
+    "y": 220,
+    "wires": [
+      [
+        "d1457ba38dc1b77e",
+        "2094782b082e46ca",
+        "a8f0e08d0ce4cd7f",
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "5280e7f7bccff762",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Acc_extract",
+    "func": "// Accélération (LSM6DSL) : UUID perso, 3 x int16 little-endian (x, y, z) en mg\nconst UUID = \"a10748d4769f430c94c0a16af88fea28\";\n\nfunction trouver(chars, uuid) {\n    for (const k in chars) {\n        const u = k.replace(/-/g, \"\").toLowerCase();\n        if (u === uuid || u === \"0000\" + uuid + \"00001000800000805f9b34fb\") return chars[k];\n    }\n}\n\nfunction int16(lo, hi) {\n    const v = lo | (hi << 8);\n    return v > 32767 ? v - 65536 : v;\n}\n\nconst chars = msg.payload && msg.payload.characteristics;\nconst b = chars && trouver(chars, UUID);\nif (!b) return null;\n\nmsg.payload = {               // mg, ex : { x: -5, y: -12, z: 1017 }\n    x: int16(b[0], b[1]),\n    y: int16(b[2], b[3]),\n    z: int16(b[4], b[5])\n};\nmsg.topic = \"acc\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 690,
+    "y": 320,
+    "wires": [
+      [
+        "5aba2537f3574233",
+        "0a3fbd1f23d203d8",
+        "5458024dc4209030",
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "d1457ba38dc1b77e",
+    "type": "debug",
+    "z": "98a95b8896147b06",
+    "name": "debug 3",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1560,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "5aba2537f3574233",
+    "type": "debug",
+    "z": "98a95b8896147b06",
+    "name": "debug 4",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1480,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "097443a481e09c78",
+    "type": "mqtt out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Temp",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "6ded6f6bd929d639",
+    "x": 1580,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "2094782b082e46ca",
+    "type": "mqtt out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Hum",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "6ded6f6bd929d639",
+    "x": 1600,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "0a3fbd1f23d203d8",
+    "type": "mqtt out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Acc",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "6ded6f6bd929d639",
+    "x": 1510,
+    "y": 480,
+    "wires": []
+  },
+  {
+    "id": "2d69225633900767",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Temp_doc",
+    "func": "msg.payload = { capteur: \"temperature\", valeur: msg.payload, date: new Date() };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1550,
+    "y": 120,
+    "wires": [
+      [
+        "3c500a492eb5bb9b"
+      ]
+    ]
+  },
+  {
+    "id": "3c500a492eb5bb9b",
+    "type": "delay",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "pauseType": "rate",
+    "timeout": "10",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "10",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": true,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 1860,
+    "y": 120,
+    "wires": [
+      [
+        "32b5ca1731fda5d5"
+      ]
+    ]
+  },
+  {
+    "id": "a8f0e08d0ce4cd7f",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Hum_doc",
+    "func": "msg.payload = { capteur: \"humidite\", valeur: msg.payload, date: new Date() };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1560,
+    "y": 300,
+    "wires": [
+      [
+        "59c29e2c7b45265c"
+      ]
+    ]
+  },
+  {
+    "id": "5458024dc4209030",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Acc_doc",
+    "func": "msg.payload = { capteur: \"acceleration\", valeur: msg.payload, date: new Date() };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1500,
+    "y": 540,
+    "wires": [
+      [
+        "69c764596c328c17"
+      ]
+    ]
+  },
+  {
+    "id": "59c29e2c7b45265c",
+    "type": "delay",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "pauseType": "rate",
+    "timeout": "10",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "10",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": true,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 1860,
+    "y": 340,
+    "wires": [
+      [
+        "32b5ca1731fda5d5"
+      ]
+    ]
+  },
+  {
+    "id": "69c764596c328c17",
+    "type": "delay",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "pauseType": "rate",
+    "timeout": "10",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "10",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": true,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 1820,
+    "y": 560,
+    "wires": [
+      [
+        "32b5ca1731fda5d5"
+      ]
+    ]
+  },
+  {
+    "id": "32b5ca1731fda5d5",
+    "type": "mongodb out",
+    "z": "98a95b8896147b06",
+    "mongodb": "67c3a25ac72d86c4",
+    "name": "",
+    "collection": "mesures",
+    "payonly": true,
+    "upsert": false,
+    "multi": false,
+    "operation": "insert",
+    "x": 2460,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "40583152199009bd",
+    "type": "change",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"notify\":true,\"period\":0}",
+        "tot": "json"
+      },
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "2a6e,2a6f,a10748d4769f430c94c0a16af88fea28",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 280,
+    "y": 140,
+    "wires": [
+      [
+        "53878e86a367d917",
+        "c92ed9fb60ff7f72"
+      ]
+    ]
+  },
+  {
+    "id": "53878e86a367d917",
+    "type": "trigger",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "op1": "",
+    "op2": "relance",
+    "op1type": "nul",
+    "op2type": "str",
+    "duration": "30",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "s",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 410,
+    "y": 460,
+    "wires": [
+      [
+        "40583152199009bd"
+      ]
+    ]
+  },
+  {
+    "id": "8be1fbc907fffe95",
+    "type": "gpio-out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "gpio": "27",
+    "invert": false,
+    "activate": false,
+    "x": 2090,
+    "y": 700,
+    "wires": []
+  },
+  {
+    "id": "fb85b263b694b828",
+    "type": "inject",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "2026-11-16",
+    "payloadType": "str",
+    "x": 210,
+    "y": 980,
+    "wires": [
+      [
+        "f859ddd75ebe5899"
+      ]
+    ]
+  },
+  {
+    "id": "f859ddd75ebe5899",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "requete_jour",
+    "func": "\n// msg.payload = \"AAAA-MM-JJ\" (format d'un <input type=\"date\">)\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(msg.payload)) { node.warn(\"date invalide : \" + msg.payload); return null; }\n\nconst debut = new Date(msg.payload + \"T00:00:00\");          // minuit, heure de la Pi\nconst fin = new Date(debut.getTime() + 24 * 3600 * 1000);   // minuit le lendemain\nmsg.jour = msg.payload;\n\nmsg.payload = [\n    { $match: { capteur: { $in: [\"temperature\", \"humidite\"] }, date: { $gte: debut, $lt: fin } } },\n    { $group: { _id: { capteur: \"$capteur\", t: { $dateTrunc: { date: \"$date\", unit: \"minute\", binSize: 10 } } },\n                valeur: { $avg: \"$valeur\" } } },\n    { $sort: { \"_id.t\": 1 } }\n];\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 1000,
+    "wires": [
+      [
+        "ab54c3bc1814a360"
+      ]
+    ]
+  },
+  {
+    "id": "ab54c3bc1814a360",
+    "type": "mongodb in",
+    "z": "98a95b8896147b06",
+    "mongodb": "67c3a25ac72d86c4",
+    "name": "",
+    "collection": "mesures",
+    "operation": "aggregate",
+    "x": 900,
+    "y": 1000,
+    "wires": [
+      [
+        "862ad5be1ebf7863"
+      ]
+    ]
+  },
+  {
+    "id": "862ad5be1ebf7863",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Format_jour",
+    "func": "\nconst reponse = { jour: msg.jour, temp: [], hum: [] };\nfor (const d of msg.payload) {\n    const point = [d._id.t.getTime(), Math.round(d.valeur * 10) / 10];\n    if (d._id.capteur === \"temperature\") reponse.temp.push(point);\n    else reponse.hum.push(point);\n}\nmsg.payload = reponse;   // le mqtt out le convertit tout seul en texte JSON\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1350,
+    "y": 1020,
+    "wires": [
+      [
+        "614a15c31424b35a"
+      ]
+    ]
+  },
+  {
+    "id": "614a15c31424b35a",
+    "type": "mqtt out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Aff",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "6ded6f6bd929d639",
+    "x": 1630,
+    "y": 1020,
+    "wires": []
+  },
+  {
+    "id": "3eaebb259af526d6",
+    "type": "mqtt in",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Aff_jour",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "6ded6f6bd929d639",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 240,
+    "y": 1080,
+    "wires": [
+      [
+        "f859ddd75ebe5899"
+      ]
+    ]
+  },
+  {
+    "id": "d4de2c959df03a50",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Alarme",
+    "func": "\n// Logique d'alarme : seuils, détection de vol, sirène, alertes, réarmement.\n// Entrées (repérées par msg.topic) :\n//   \"temp\" / \"hum\" : valeur      \"acc\" : {x, y, z} en mg\n//   Foltzer-Londos/Seuils_set : {code, temp, hum, mvt}    Foltzer-Londos/Seuils : seuils retenus\n//   Foltzer-Londos/Rearm : code du conservateur\n// Sorties : 1 sirène (true/false)  2 MQTT vers le site  3 événement MongoDB  4 mail\nconst BASE = \"Foltzer-Londos\";\nconst CODE_CONSERVATEUR = env.get(\"CODE_CONSERVATEUR\"); \nconst HYSTERESIS = { temperature: 0.5, humidite: 2 };\n\nconst seuils = flow.get(\"seuils\") || { temp: 27, hum: 60, mvt: 150 };\nconst etat = flow.get(\"alarme\") || { causes: {}, depasse: {}, reference: null };\n\nfunction versSite(topic, payload, retain) {\n    return { topic: BASE + \"/\" + topic, payload: payload, retain: !!retain };\n}\n\nfunction etatAlarme(nouvelle) {\n    return versSite(\"Alerte\", {\n        active: Object.keys(etat.causes).length > 0,\n        causes: etat.causes,            // alarmes en cours, en attente de réarmement\n        depasse: etat.depasse,          // grandeurs encore au-dessus de leur seuil\n        nouvelle: nouvelle || null      // cause qui vient de déclencher (=> pop-up)\n    }, true);\n}\n\nfunction declencher(cause, valeur, seuil) {\n    if (etat.causes[cause]) return;                  // déjà en alarme pour cette cause\n    const date = new Date();\n    etat.causes[cause] = { valeur: valeur, seuil: seuil, date: date.toISOString() };\n    node.send([\n        { payload: true },\n        etatAlarme(cause),\n        { payload: { type: \"alarme\", cause: cause, valeur: valeur, seuil: seuil, date: date } },\n        {\n            topic: \"Alarme musée : \" + cause,\n            payload: cause + \" = \" + valeur + \" (seuil \" + seuil + \") le \" + date.toLocaleString(\"fr-FR\")\n        }\n    ]);\n}\n\n// Une seule alarme par franchissement du seuil : il faut repasser sous (seuil - hystérésis)\n// pour pouvoir redéclencher, sinon l'alarme repartirait juste après le réarmement\nfunction controler(cause, valeur, seuil) {\n    if (!etat.depasse[cause] && valeur > seuil) {\n        etat.depasse[cause] = true;\n        declencher(cause, valeur, seuil);\n    } else if (etat.depasse[cause] && valeur < seuil - HYSTERESIS[cause]) {\n        etat.depasse[cause] = false;\n    }\n    else if (etat.depasse[cause] && valeur < seuil - HYSTERESIS[cause]) {\n        etat.depasse[cause] = false;\n        node.send([null, etatAlarme(), null, null]);   // prévenir le site\n    }\n}\n\nfunction lireObjet(p) {\n    return (typeof p === \"string\") ? JSON.parse(p) : p;\n}\n\nswitch (msg.topic) {\n    case \"temp\":\n        controler(\"temperature\", msg.payload, seuils.temp);\n        break;\n\n    case \"hum\":\n        controler(\"humidite\", msg.payload, seuils.hum);\n        break;\n\n    case \"acc\": {\n        const a = msg.payload;\n        if (!etat.reference) {\n            etat.reference = a;                      // position de repos du tableau\n        } else {\n            const ecart = Math.max(Math.abs(a.x - etat.reference.x),\n                Math.abs(a.y - etat.reference.y),\n                Math.abs(a.z - etat.reference.z));\n            if (ecart > seuils.mvt) declencher(\"vol\", ecart, seuils.mvt);\n        }\n        break;\n    }\n\n    case BASE + \"/Seuils\":                           // seuils retenus par le broker, relus au démarrage\n        Object.assign(seuils, lireObjet(msg.payload));\n        break;\n\n    case BASE + \"/Seuils_set\": {\n        const p = lireObjet(msg.payload);\n        if (String(p.code) !== CODE_CONSERVATEUR) {\n            node.send([null, versSite(\"Retour\", \"Code incorrect : seuils non modifiés\"), null, null]);\n            break;\n        }\n        const nouveaux = { temp: Number(p.temp), hum: Number(p.hum), mvt: Number(p.mvt) };\n        if (isNaN(nouveaux.temp) || isNaN(nouveaux.hum) || isNaN(nouveaux.mvt)) {\n            node.send([null, versSite(\"Retour\", \"Seuils invalides\"), null, null]);\n            break;\n        }\n        Object.assign(seuils, nouveaux);\n        node.send([null,\n            [versSite(\"Seuils\", seuils, true), versSite(\"Retour\", \"Seuils enregistrés\")],\n            { payload: { type: \"seuils\", seuils: nouveaux, date: new Date() } },\n            null]);\n        break;\n    }\n\n    case BASE + \"/Rearm\": {\n        if (String(msg.payload) !== CODE_CONSERVATEUR) {\n            node.send([null, versSite(\"Retour\", \"Code incorrect : alarme non réarmée\"), null, null]);\n            break;\n        }\n        const causes = Object.keys(etat.causes);\n        etat.causes = {};\n        etat.reference = null;                       // nouvelle position de repos au prochain échantillon\n        node.send([{ payload: false },\n        [etatAlarme(), versSite(\"Retour\", \"Alarme réarmée\")],\n        { payload: { type: \"rearmement\", causes: causes, date: new Date() } },\n            null]);\n        break;\n    }\n}\n\nflow.set(\"seuils\", seuils);\nflow.set(\"alarme\", etat);\nreturn null;",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1540,
+    "y": 780,
+    "wires": [
+      [
+        "8be1fbc907fffe95"
+      ],
+      [
+        "adee850327ea510f"
+      ],
+      [
+        "930b8dab53058c36"
+      ],
+      [
+        "f166a603c2d6c7e8"
+      ]
+    ]
+  },
+  {
+    "id": "b19bb0e783fbba89",
+    "type": "mqtt in",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Seuils_set",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "6ded6f6bd929d639",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 1110,
+    "y": 680,
+    "wires": [
+      [
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "e85bf55cfcd147eb",
+    "type": "mqtt in",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Seuils",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "6ded6f6bd929d639",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 1100,
+    "y": 740,
+    "wires": [
+      [
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "9bf54cf3db3a46c4",
+    "type": "mqtt in",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Rearm",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "6ded6f6bd929d639",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 1100,
+    "y": 820,
+    "wires": [
+      [
+        "d4de2c959df03a50"
+      ]
+    ]
+  },
+  {
+    "id": "adee850327ea510f",
+    "type": "mqtt out",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "6ded6f6bd929d639",
+    "x": 2230,
+    "y": 1000,
+    "wires": []
+  },
+  {
+    "id": "930b8dab53058c36",
+    "type": "mongodb out",
+    "z": "98a95b8896147b06",
+    "mongodb": "67c3a25ac72d86c4",
+    "name": "",
+    "collection": "evenements",
+    "payonly": true,
+    "upsert": false,
+    "multi": false,
+    "operation": "insert",
+    "x": 2130,
+    "y": 840,
+    "wires": []
+  },
+  {
+    "id": "e922e248ab58360b",
+    "type": "mqtt in",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "topic": "Foltzer-Londos/Histo_req",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "6ded6f6bd929d639",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 270,
+    "y": 1240,
+    "wires": [
+      [
+        "bee48077fd700c2a"
+      ]
+    ]
+  },
+  {
+    "id": "bee48077fd700c2a",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Requete_histo",
+    "func": "\n// Recherche dans l'historique, demandée par le site sur Foltzer-Londos/Histo_req :\n// {code, debut: \"AAAA-MM-JJ\", fin: \"AAAA-MM-JJ\", type: \"tous\"|\"alarme\"|\"rearmement\"|\"seuils\",\n//  cause: \"toutes\"|\"temperature\"|\"humidite\"|\"vol\"}\n// Sortie 1 : requête pour le mongodb in      Sortie 2 : refus vers le site (topic Retour)\nconst LIMITE = 200;\nconst JOUR_MS = 24 * 3600 * 1000;\nconst p = (typeof msg.payload === \"string\") ? JSON.parse(msg.payload) : msg.payload;\n\nif (String(p.code) !== env.get(\"CODE_CONSERVATEUR\")) {\n    return [null, { topic: \"Foltzer-Londos/Retour\", payload: \"Code incorrect : historique non affiché\" }];\n}\n\n// \"AAAA-MM-JJ\" -> minuit (heure de la Pi), ou null si le champ est vide ou mal formé\nfunction minuit(jour) {\n    return /^\\d{4}-\\d{2}-\\d{2}$/.test(jour || \"\") ? new Date(jour + \"T00:00:00\") : null;\n}\n\nconst requete = {};\nconst debut = minuit(p.debut), fin = minuit(p.fin);\nif (debut || fin) {\n    requete.date = {};\n    if (debut) requete.date.$gte = debut;\n    if (fin) requete.date.$lt = new Date(fin.getTime() + JOUR_MS);   // le jour de fin est inclus\n}\nif (p.type && p.type !== \"tous\") requete.type = p.type;\n// une alarme a un champ \"cause\", un réarmement une liste \"causes\"\nif (p.cause && p.cause !== \"toutes\") requete.$or = [{ cause: p.cause }, { causes: p.cause }];\n\nmsg.payload = requete;\nmsg.sort = { date: -1 };        // les plus récents d'abord\nmsg.limit = LIMITE;\nmsg.limite = LIMITE;            // copie : le mongodb in efface msg.limit après la recherche\nreturn [msg, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 580,
+    "y": 1260,
+    "wires": [
+      [
+        "b4b18768f5f28daa"
+      ],
+      [
+        "adee850327ea510f"
+      ]
+    ]
+  },
+  {
+    "id": "b4b18768f5f28daa",
+    "type": "mongodb in",
+    "z": "98a95b8896147b06",
+    "mongodb": "67c3a25ac72d86c4",
+    "name": "",
+    "collection": "evenements",
+    "operation": "find",
+    "x": 1070,
+    "y": 1260,
+    "wires": [
+      [
+        "4994284f9c8e477b"
+      ]
+    ]
+  },
+  {
+    "id": "4994284f9c8e477b",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Format_histo",
+    "func": "// Résultat du mongodb in -> réponse compacte pour le site, sur Foltzer-Londos/Histo\nmsg.topic = \"Foltzer-Londos/Histo\";\nmsg.payload = {\n    limite: msg.limite,\n    evenements: msg.payload.map(e => ({\n        date: new Date(e.date).getTime(),\n        type: e.type,\n        cause: e.cause,\n        causes: e.causes,\n        valeur: e.valeur,\n        seuil: e.seuil,\n        seuils: e.seuils\n    }))\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1650,
+    "y": 1260,
+    "wires": [
+      [
+        "adee850327ea510f"
+      ]
+    ]
+  },
+  {
+    "id": "f166a603c2d6c7e8",
+    "type": "change",
+    "z": "98a95b8896147b06",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"sujet\": topic, \"texte\": payload}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "Foltzer-Londos/Mail",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "qos",
+        "pt": "msg",
+        "to": "1",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 1940,
+    "y": 1000,
+    "wires": [
+      [
+        "adee850327ea510f"
+      ]
+    ]
+  },
+  {
+    "id": "84f883f9e95dc322",
+    "type": "function",
+    "z": "98a95b8896147b06",
+    "name": "Etat_BLE",
+    "func": "// État de la liaison Bluetooth, publié sur Foltzer-Londos/BLE (avec retain), seulement quand il change.\n// Le node capteurs envoie un texte à chaque événement de connexion (\"connected\", \"disconnected\",\n// \"error\", \"timeout\") et un objet pour chaque mesure : une mesure reçue prouve que la liaison marche.\nconst etat = (typeof msg.payload === \"string\") ? msg.payload : \"connected\";\n\nif (etat === context.get(\"etat\")) return null;   // pas de changement : on ne republie pas\ncontext.set(\"etat\", etat);\n\nreturn {\n    topic: \"Foltzer-Londos/BLE\",\n    payload: { etat: etat, date: new Date().toISOString() },\n    retain: true\n};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 740,
+    "y": 60,
+    "wires": [
+      [
+        "adee850327ea510f"
+      ]
+    ]
+  }
+]

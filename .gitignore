@@ -21,6 +21,10 @@ venv/
 *.sqlite3
 *.db
 
+# --- Relais mail : clé API Brevo (seul brevo.example.json est publié) ---
+brevo.json
+*brevo*.txt
+
 # --- Node-RED (identifiants MQTT etc. : ne jamais publier) ---
 *_cred.json
 .config.*.json

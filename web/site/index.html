@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Surveillance de La Joconde</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap" />
+<link rel="stylesheet" href="../jqplot_librairies/jquery.jqplot.css" />
+<style>
+	/* ---------- Thèmes : toutes les couleurs passent par ces variables ---------- */
+	:root, [data-theme="dark"] {
+		--fond: #1b1c1e; --barre: #232427; --carte: #2a2b2f; --carte-2: #333439; --bord: #3b3c42;
+		--texte: #ececec; --texte-doux: #9c9ea5; --grille: #393a40;
+		--attention-fond: #4a3d14; --attention-texte: #f5c542;
+		color-scheme: dark;
+	}
+	[data-theme="light"] {
+		--fond: #eef0f4; --barre: #ffffff; --carte: #ffffff; --carte-2: #f3f4f7; --bord: #e0e2e7;
+		--texte: #1e1f22; --texte-doux: #6b6e76; --grille: #e7e9ed;
+		--attention-fond: #fff3cd; --attention-texte: #7a5a00;
+		color-scheme: light;
+	}
+	:root {
+		--rose: #d9539c; --orange: #f59f24; --bleu: #3b8ff5; --vert: #2ecc71; --rouge: #e5484d; --jaune: #f5c542;
+		--tuile-bleu: #b8dcf8; --tuile-beige: #f3e3c3; --tuile-vert: #bce8d3; --tuile-texte: #26272b;
+	}
+
+	* { box-sizing: border-box; }
+	[hidden] { display: none !important; }
+	body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.45 Poppins, Arial, Helvetica, sans-serif; }
+	h1, h2, h3 { font-weight: 600; margin: 0; }
+	a { color: var(--bleu); }
+	:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+
+	/* ---------- Barre latérale ---------- */
+	.lateral { position: fixed; top: 0; left: 0; bottom: 0; width: 68px; background: var(--barre); border-right: 1px solid var(--bord);
+	           display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 18px; z-index: 10; }
+	.logo { width: 38px; height: 38px; border-radius: 10px; background: var(--rose); color: #fff; font-weight: 600;
+	        display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+	.lateral a { width: 42px; height: 42px; border-radius: 10px; color: var(--texte-doux); display: flex; align-items: center; justify-content: center; }
+	.lateral a:hover, .lateral a.actif { background: var(--carte-2); color: var(--texte); }
+	.icone { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+	/* ---------- En-tête ---------- */
+	.page { margin-left: 68px; }
+	.haut { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; }
+	.titre-site { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+	.titre-site h1 { font-size: 18px; }
+	.pastille { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(229,72,77,.15); color: var(--rouge); }
+	.pastille.ok { background: rgba(46,204,113,.15); color: var(--vert); }
+	.actions-haut { display: flex; align-items: center; gap: 12px; }
+	.theme { display: flex; background: var(--carte-2); border-radius: 999px; padding: 3px; }
+	.theme button { border: 0; background: none; color: var(--texte-doux); width: 34px; height: 28px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+	.theme button.actif { background: var(--carte); color: var(--texte); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+	.cloche { position: relative; border: 0; background: none; color: var(--texte-doux); cursor: pointer; padding: 6px; }
+	.badge { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; border-radius: 8px; background: var(--rouge); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
+	.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--bleu); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+
+	/* ---------- Bandeau d'alarme ---------- */
+	.bandeau { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 24px 16px; padding: 12px 16px; border-radius: 12px; font-weight: 600; }
+	.bandeau span { flex: 1; min-width: 200px; }
+	.bandeau.alarme { background: var(--rouge); color: #fff; animation: clignote-doux 1.2s ease-in-out infinite; }
+	.bandeau.attention { background: var(--attention-fond); color: var(--attention-texte); }
+	.bandeau .bouton { background: rgba(255,255,255,.18); border-color: transparent; color: inherit; }
+
+	/* ---------- Grille de cartes ---------- */
+	.grille { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 0 24px 24px; }
+	.c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+	.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 16px; min-width: 0; }
+	.entete-carte { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+	.entete-carte h2 { font-size: 14px; }
+	.doux { color: var(--texte-doux); font-size: 12px; }
+	.graphe { width: 100%; height: 230px; }
+	.graphe-jour { height: 300px; }
+	.vide { color: var(--texte-doux); text-align: center; padding-top: 110px; margin: 0; }
+
+	/* Accueil */
+	.accueil { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+	.accueil h2 { font-size: 22px; }
+	#accueilEtat { font-weight: 500; }
+
+	/* Tuiles */
+	.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+	.tuile { border-radius: 14px; padding: 14px; color: var(--tuile-texte); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+	.tuile-bleu { background: var(--tuile-bleu); } .tuile-beige { background: var(--tuile-beige); } .tuile-vert { background: var(--tuile-vert); }
+	.tuile-rouge { background: var(--rouge); color: #fff; animation: clignote-doux 1.2s ease-in-out infinite; }
+	.tuile-haut { display: flex; align-items: center; gap: 10px; }
+	.tuile-valeur { font-size: 22px; font-weight: 600; white-space: nowrap; }
+	.tuile-valeur.trop { color: #b3261e; }
+	.tuile-libelle { font-size: 12px; font-weight: 500; opacity: .8; }
+	.anneau { width: 40px; height: 40px; flex: none; transform: rotate(-90deg); }
+	.anneau-fond { fill: none; stroke: rgba(0,0,0,.12); stroke-width: 4; }
+	.anneau-valeur { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .4s; }
+	.anneau-valeur.ok { stroke: #1e8e4e; } .anneau-valeur.warn { stroke: #c77700; } .anneau-valeur.crit { stroke: #b3261e; }
+	.tuile .icone { width: 30px; height: 30px; stroke-width: 2; }
+
+	/* Santé du système */
+	.sante { display: flex; gap: 18px; align-items: center; }
+	.donut { width: 130px; height: 130px; flex: none; position: relative; }
+	.donut svg { width: 100%; height: 100%; }
+	.segment { fill: none; stroke-width: 4.2; stroke: var(--bord); transition: stroke .3s; }
+	.segment.ok { stroke: var(--vert); } .segment.warn { stroke: var(--orange); } .segment.crit { stroke: var(--rouge); }
+	.donut-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+	.donut-centre strong { font-size: 22px; }
+	.liste-sante { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+	.liste-sante li { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; padding: 5px 0; }
+	.liste-sante .nom { font-weight: 500; }
+	.liste-sante .etat { grid-column: 2; color: var(--texte-doux); font-size: 12px; }
+	.point { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; border: 2px solid var(--bord); }
+	.point.ok { border-color: var(--vert); } .point.warn { border-color: var(--orange); } .point.crit { border-color: var(--rouge); }
+
+	/* Activité récente */
+	.liste-activite { list-style: none; margin: 0; padding: 0; }
+	.liste-activite li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--bord); }
+	.liste-activite li:last-child { border-bottom: 0; }
+	.icone-activite { width: 26px; height: 26px; flex: none; border-radius: 50%; color: #fff; font-weight: 600; font-size: 13px;
+	                  display: flex; align-items: center; justify-content: center; background: var(--texte-doux); }
+	.icone-activite.alarme { background: var(--rouge); } .icone-activite.rearmement { background: var(--vert); }
+	.icone-activite.seuils { background: var(--bleu); } .icone-activite.refus { background: var(--orange); }
+	.texte-activite { flex: 1; min-width: 0; }
+	.heure-activite { color: var(--texte-doux); font-size: 12px; }
+
+	/* Formulaires et boutons */
+	input, select { font: inherit; color: var(--texte); background: var(--carte-2); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 10px; }
+	input[type=number] { width: 90px; }
+	label { display: inline-flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--texte-doux); }
+	.bouton { font: inherit; font-weight: 500; color: var(--texte); background: var(--carte-2); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+	.bouton:hover { filter: brightness(1.15); }
+	.bouton.principal { background: var(--bleu); border-color: transparent; color: #fff; }
+	.bouton.danger { background: var(--rouge); border-color: transparent; color: #fff; }
+	.ligne { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+	.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+	.legende { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texte-doux); margin-right: 12px; }
+	.legende i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+	.conservateur h3 { font-size: 13px; margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--bord); }
+	#retour { min-height: 1.4em; margin: 4px 0 0; font-weight: 500; }
+	#retour.erreur { color: var(--rouge); } #retour.ok { color: var(--vert); }
+
+	/* Historique */
+	.histo { max-height: 380px; overflow-y: auto; }
+	.histo table { width: 100%; border-collapse: collapse; }
+	.histo th { position: sticky; top: 0; background: var(--carte); text-align: left; font-size: 12px; font-weight: 500; color: var(--texte-doux); padding: 8px; border-bottom: 1px solid var(--bord); }
+	.histo td { padding: 9px 8px; border-bottom: 1px solid var(--bord); }
+	.pilule { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+	.pilule.alarme { background: rgba(229,72,77,.18); color: var(--rouge); }
+	.pilule.rearmement { background: rgba(46,204,113,.18); color: var(--vert); }
+	.pilule.seuils { background: rgba(59,143,245,.18); color: var(--bleu); }
+
+	/* jqPlot aux couleurs du thème */
+	.jqplot-target { color: var(--texte-doux); font-family: inherit; font-size: 11px; }
+	.jqplot-xaxis-tick, .jqplot-yaxis-tick, .jqplot-y2axis-tick { color: var(--texte-doux); }
+	.jqplot-point-label { color: var(--texte); font-size: 10px; }
+	.jqplot-title { color: var(--texte); font-size: 12px; }
+
+	/* ---------- Pop-up d'alarme ---------- */
+	.fond-popup { position: fixed; inset: 0; background: rgba(12,0,0,.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+	.popup { width: min(920px, 100%); background: var(--carte); color: var(--texte); border-radius: 18px; overflow: hidden;
+	         box-shadow: 0 0 0 3px var(--rouge), 0 0 90px rgba(229,72,77,.6); animation: lueur 1.2s ease-in-out infinite; }
+	.popup-image { position: relative; height: clamp(220px, 45vh, 430px); background: #000 center / cover no-repeat; }
+	.popup-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,.05) 65%); }
+	.popup-titres { position: absolute; left: 28px; right: 28px; bottom: 22px; z-index: 1; color: #fff; }
+	.etiquette { display: inline-block; background: var(--rouge); color: #fff; font-weight: 600; letter-spacing: .14em; font-size: 12px; padding: 4px 10px; border-radius: 4px; animation: clignote 1s steps(2) infinite; }
+	.popup-titres h2 { font-size: clamp(28px, 4.5vw, 46px); text-transform: uppercase; margin: 10px 0 4px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+	.popup-titres p { margin: 0; font-size: 16px; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+	.popup-corps { padding: 18px 28px 24px; }
+	.popup-corps ul { margin: 0 0 12px; padding-left: 20px; }
+	.popup-corps li { margin-bottom: 4px; }
+	.popup-corps li.nouvelle { color: var(--rouge); font-weight: 600; }
+	.popup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+	/* Vignette rouge sur toute la page pendant une alarme */
+	body.en-alarme::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 900;
+	                        box-shadow: inset 0 0 140px rgba(229,72,77,.55); animation: clignote-doux 1.4s ease-in-out infinite; }
+
+	@keyframes clignote { 50% { opacity: .35; } }
+	@keyframes clignote-doux { 50% { opacity: .7; } }
+	@keyframes lueur { 50% { box-shadow: 0 0 0 3px var(--rouge), 0 0 30px rgba(229,72,77,.25); } }
+	@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; } }
+
+	/* ---------- Écrans étroits ---------- */
+	@media (max-width: 1150px) {
+		.grille > * { grid-column: span 12; }
+	}
+	@media (max-width: 700px) {
+		.lateral { display: none; }
+		.page { margin-left: 0; }
+		.haut, .grille { padding-left: 16px; padding-right: 16px; }
+		.bandeau { margin: 0 16px 16px; }
+		.tuiles { grid-template-columns: 1fr; }
+		.sante { flex-direction: column; align-items: flex-start; }
+	}
+</style>
+
+<!-- MQTT sur WebSocket (Paho) -->
+<script src="mqttws31.js"></script>
+<!-- jQuery 1.9.1 fourni avec jqPlot (le jquery.min.js du dossier est une 1.3.2, trop ancienne pour jqPlot) -->
+<script src="../jqplot_librairies/jquery.js"></script>
+<!-- jqPlot : le cœur, puis les plugins utilisés -->
+<script src="../jqplot_librairies/jquery.jqplot.js"></script>
+<script src="../jqplot_librairies/jqplot.dateAxisRenderer.js"></script>
+<script src="../jqplot_librairies/jqplot.canvasTextRenderer.js"></script>
+<script src="../jqplot_librairies/jqplot.canvasAxisLabelRenderer.js"></script>
+<script src="../jqplot_librairies/jqplot.pointLabels.js"></script>
+
+<script>
+// ---------- Configuration ----------
+var BROKER_HOTE = "localhost";   // le broker Mosquitto tourne sur ce PC
+var BROKER_PORT = 8000;          // listener WebSocket de Mosquitto
+var BASE = "Foltzer-Londos";
+var TOPIC_TEMP       = BASE + "/Temp";
+var TOPIC_HUM        = BASE + "/Hum";
+var TOPIC_AFF_JOUR   = BASE + "/Aff_jour";     // page -> Node-RED : date demandée
+var TOPIC_AFF        = BASE + "/Aff";          // Node-RED -> page : mesures de la journée
+var TOPIC_ALERTE     = BASE + "/Alerte";       // Node-RED -> page : état de l'alarme (retain)
+var TOPIC_SEUILS     = BASE + "/Seuils";       // Node-RED -> page : seuils en vigueur (retain)
+var TOPIC_SEUILS_SET = BASE + "/Seuils_set";   // page -> Node-RED : nouveaux seuils + code
+var TOPIC_REARM      = BASE + "/Rearm";        // page -> Node-RED : code de réarmement
+var TOPIC_RETOUR     = BASE + "/Retour";       // Node-RED -> page : résultat d'une demande
+var TOPIC_HISTO_REQ  = BASE + "/Histo_req";    // page -> Node-RED : recherche dans l'historique + code
+var TOPIC_HISTO      = BASE + "/Histo";        // Node-RED -> page : événements trouvés
+var TOPIC_BLE        = BASE + "/BLE";          // Node-RED -> page : état de la liaison Bluetooth (retain)
+var FENETRE_MS = 20000;          // largeur de l'affichage temps réel : 20 s
+var JOUR_MS = 24 * 3600 * 1000;
+var RECONNEXION_MS = 2000;
+var TITRE_PAGE = document.title;
+
+// Une entrée par grandeur affichée. La clé (temp, hum) est aussi celle de la réponse de Node-RED sur Aff
+// et celle du seuil correspondant dans les messages Seuils.
+// couleur : nom de la variable CSS, lue au moment de dessiner (elle change avec le thème).
+// mini : bas de la plage du capteur HTS221, pour l'anneau de la tuile (anneau plein = seuil atteint).
+var mesures = {
+	temp: { cle: "temp", topic: TOPIC_TEMP, div: "graphTemp", champ: "valTemp", champSeuil: "infoSeuilTemp", anneau: "anneauTemp",
+	        titre: "Température", unite: "°C", couleur: "--orange", marge: 0.5, mini: 15, points: [], graphe: null, derniere: 0 },
+	hum:  { cle: "hum",  topic: TOPIC_HUM,  div: "graphHum",  champ: "valHum",  champSeuil: "infoSeuilHum",  anneau: "anneauHum",
+	        titre: "Humidité",    unite: "%",  couleur: "--bleu",   marge: 1,   mini: 20, points: [], graphe: null, derniere: 0 }
+};
+
+// Causes d'alarme envoyées par Node-RED, avec l'image et les textes de leur pop-up
+var CAUSES = {
+	temperature: { libelle: "Température trop élevée", sujet: "la température", unite: "°C",
+	               titre: "Alerte température", image: "images/alerte_temperature.jpg",
+	               message: "La température de la salle dépasse le seuil : la conservation du tableau est menacée." },
+	humidite:    { libelle: "Humidité trop élevée", sujet: "l'humidité", unite: "%",
+	               titre: "Alerte humidité", image: "images/alerte_humidite.jpg",
+	               message: "L'humidité de la salle dépasse le seuil : la peinture risque de se dégrader." },
+	vol:         { libelle: "Déplacement du tableau", sujet: "le tableau", unite: "mg",
+	               titre: "Alerte vol", image: "images/alerte_vol.jpg",
+	               message: "Le tableau a été déplacé : tentative de vol en cours !" }
+};
+
+// Types d'événements enregistrés par Node-RED dans la collection evenements
+var TYPES = { alarme: "Alarme", rearmement: "Réarmement", seuils: "Seuils modifiés" };
+var ICONES_ACTIVITE = { alarme: "!", rearmement: "✓", seuils: "≡", info: "i", refus: "×" };
+
+var mqtt;
+var connecte = false;
+var seuils = null;      // derniers seuils reçus de Node-RED
+var alerte = null;      // dernier état de l'alarme reçu de Node-RED
+var liaisonBLE = null;  // dernier état de la liaison Bluetooth reçu de Node-RED : {etat, date}
+var journee = null;     // dernière réponse sur Aff, gardée pour redessiner au changement de thème
+var grapheJour = null;
+var activites = [];
+var audio = null;       // le navigateur n'autorise le son qu'après un premier clic sur la page
+
+// ---------- MQTT ----------
+function MQTTconnect() {
+	mqtt = new Paho.MQTT.Client(BROKER_HOTE, BROKER_PORT, "/mqtt", "web_" + Math.floor(Math.random() * 100000));
+	mqtt.onConnectionLost = onConnectionLost;
+	mqtt.onMessageArrived = onMessageArrived;
+	mqtt.connect({
+		timeout: 3,
+		useSSL: false,
+		cleanSession: true,
+		onSuccess: onConnect,
+		onFailure: function (erreur) {
+			afficherStatut("Broker injoignable, nouvel essai…", false);
+			setTimeout(MQTTconnect, RECONNEXION_MS);
+		}
+	});
+}
+
+function onConnect() {
+	connecte = true;
+	afficherStatut("Connecté au broker", true);
+	ajouterActivite("info", "Connecté au broker " + BROKER_HOTE + ":" + BROKER_PORT);
+	var topics = [TOPIC_TEMP, TOPIC_HUM, TOPIC_AFF, TOPIC_ALERTE, TOPIC_SEUILS, TOPIC_RETOUR, TOPIC_HISTO, TOPIC_BLE];
+	for (var i = 0; i < topics.length; i++) {
+		mqtt.subscribe(topics[i], { qos: 0 });
+	}
+}
+
+function onConnectionLost(reponse) {
+	connecte = false;
+	afficherStatut("Connexion perdue, reconnexion…", false);
+	ajouterActivite("refus", "Connexion au broker perdue");
+	setTimeout(MQTTconnect, RECONNEXION_MS);
+}
+
+function onMessageArrived(message) {
+	var topic = message.destinationName;
+	var payload = message.payloadString;
+
+	if (topic === TOPIC_ALERTE) { recevoirAlerte(payload); return; }
+	if (topic === TOPIC_SEUILS) { recevoirSeuils(payload); return; }
+	if (topic === TOPIC_RETOUR) { recevoirRetour(payload); return; }
+	if (topic === TOPIC_AFF)    { recevoirJournee(payload); return; }
+	if (topic === TOPIC_HISTO)  { recevoirHistorique(payload); return; }
+	if (topic === TOPIC_BLE)    { recevoirLiaisonBLE(payload); return; }
+
+	for (var cle in mesures) {
+		if (mesures[cle].topic === topic) {
+			ajouterPoint(mesures[cle], parseFloat(payload));   // le payload MQTT est du texte
+			return;
+		}
+	}
+}
+
+function publier(topic, texte) {
+	try {
+		mqtt.send(topic, texte);
+		return true;
+	} catch (e) {
+		afficherStatut("Envoi impossible : pas connecté au broker", false);
+		return false;
+	}
+}
+
+// Les messages JSON arrivent en texte : on les reconvertit en objet (null si illisible)
+function lireJSON(payload) {
+	try {
+		return JSON.parse(payload);
+	} catch (e) {
+		return null;
+	}
+}
+
+function afficherStatut(texte, ok) {
+	$("#statut").text(texte).toggleClass("ok", ok);
+}
+
+// ---------- Outils d'affichage ----------
+// Valeur d'une variable CSS du thème en cours (ex : couleur("--grille"))
+function couleur(nom) {
+	return getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
+}
+
+function styleGrille() {
+	return { background: "transparent", gridLineColor: couleur("--grille"), borderWidth: 0, drawBorder: false, shadow: false };
+}
+
+function styleLibelle() {
+	return { textColor: couleur("--texte-doux"), fontSize: "11px", fontFamily: "Poppins, Arial, sans-serif" };
+}
+
+// Échelle verticale : valeurs mini/maxi des points, élargies d'une marge et arrondies,
+// pour que la courbe ne saute pas d'échelle à chaque petite variation.
+// Une graduation par unité tant que l'écart reste lisible (sinon jqPlot choisit).
+function bornes(points, marge) {
+	var mini = points[0][1], maxi = points[0][1];
+	for (var i = 1; i < points.length; i++) {
+		mini = Math.min(mini, points[i][1]);
+		maxi = Math.max(maxi, points[i][1]);
+	}
+	var bas = Math.floor(mini - marge), haut = Math.ceil(maxi + marge);
+	return { min: bas, max: haut, graduations: (haut - bas <= 10) ? haut - bas + 1 : undefined };
+}
+
+// Date au format AAAA-MM-JJ, en heure locale (toISOString donnerait la date UTC)
+function dateLocale(d) {
+	return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+
+function aujourdhui() {
+	return dateLocale(new Date());
+}
+
+function ilYA(jours) {
+	return dateLocale(new Date(Date.now() - jours * JOUR_MS));
+}
+
+// "2026-11-16" -> "16/11/2026"
+function formatJour(jour) {
+	return jour.split("-").reverse().join("/");
+}
+
+// ---------- Graphiques temps réel ----------
+function ajouterPoint(m, valeur) {
+	if (isNaN(valeur)) return;
+	var maintenant = Date.now();
+	m.derniere = maintenant;
+
+	m.points.push([maintenant, valeur]);
+	// On oublie les points sortis de la fenêtre des 20 dernières secondes
+	while (m.points[0][0] < maintenant - FENETRE_MS) {
+		m.points.shift();
+	}
+
+	majTuile(m, valeur);
+	dessiner(m, maintenant);
+}
+
+function majTuile(m, valeur) {
+	var seuil = seuils ? seuils[m.cle] : null;
+	var trop = seuil !== null && valeur > seuil;
+	$("#" + m.champ).text(valeur.toFixed(1) + " " + m.unite).toggleClass("trop", trop);
+
+	// Anneau : position de la valeur entre le bas de la plage du capteur et le seuil
+	var part = seuil ? Math.max(0, Math.min(100, (valeur - m.mini) / (seuil - m.mini) * 100)) : 0;
+	// .attr("class") car addClass ne fonctionne pas sur les éléments SVG avec jQuery 1.9
+	$("#" + m.anneau).attr("stroke-dasharray", part.toFixed(1) + " 100")
+		.attr("class", "anneau-valeur " + (part >= 100 ? "crit" : part >= 90 ? "warn" : "ok"));
+}
+
+function dessiner(m, maintenant) {
+	var echelle = bornes(m.points, m.marge);
+	// Valeur écrite sur le dernier point et un point sur quatre, pour rester lisible dans une carte étroite
+	var n = m.points.length;
+	var etiquettes = m.points.map(function (p, i) { return (n - 1 - i) % 4 === 0 ? p[1].toFixed(1) : ""; });
+
+	// On remplace l'ancien graphique au lieu de l'empiler ; au premier dessin, on retire le texte d'attente
+	// (jqPlot ne vide pas son <div> lui-même)
+	if (m.graphe) m.graphe.destroy();
+	else $("#" + m.div).empty();
+	m.graphe = $.jqplot(m.div, [m.points], {
+		seriesDefaults: {
+			color: couleur(m.couleur),
+			lineWidth: 2,
+			shadow: false,
+			markerOptions: { size: 5, shadow: false },
+			pointLabels: { show: true, labels: etiquettes, location: "n", ypadding: 4 }
+		},
+		axes: {
+			xaxis: {
+				renderer: $.jqplot.DateAxisRenderer,
+				min: maintenant - FENETRE_MS,     // l'axe X glisse avec le temps
+				max: maintenant,
+				tickInterval: "5 seconds",
+				tickOptions: { formatString: "%H:%M:%S", showGridline: false }
+			},
+			yaxis: {
+				label: m.unite,
+				labelRenderer: $.jqplot.CanvasAxisLabelRenderer,
+				labelOptions: styleLibelle(),
+				min: echelle.min,
+				max: echelle.max,
+				numberTicks: echelle.graduations,
+				tickOptions: { formatString: "%.0f" }
+			}
+		},
+		grid: styleGrille()
+	});
+}
+
+// ---------- Affichage d'une journée ----------
+function demanderJournee(jour) {
+	jour = jour || $("#jour").val();
+	if (!jour) {
+		$("#infoJour").text("Choisis d'abord une date.");
+		return;
+	}
+	$("#jour").val(jour);
+	if (publier(TOPIC_AFF_JOUR, jour)) {
+		$("#infoJour").text("Demande envoyée pour le " + formatJour(jour) + "…");
+	}
+}
+
+// Réponse de Node-RED : {"jour": "AAAA-MM-JJ", "temp": [[ms, valeur], ...], "hum": [[ms, valeur], ...]}
+function recevoirJournee(payload) {
+	var r = lireJSON(payload);
+	if (!r) {
+		$("#infoJour").text("Réponse illisible reçue sur " + TOPIC_AFF);
+		return;
+	}
+	journee = r;
+	$("#infoJour").text("Moyennes par tranche de 10 minutes");
+	dessinerJournee();
+}
+
+// Un seul graphique pour la journée : la température sur l'axe de gauche, l'humidité sur celui de droite
+function dessinerJournee() {
+	var r = journee;
+	if (!r) return;
+	if (grapheJour) {
+		grapheJour.destroy();
+		grapheJour = null;
+	}
+	var div = $("#graphJour").empty();
+
+	var presentes = [];
+	for (var cle in mesures) {
+		if (r[cle] && r[cle].length) presentes.push(cle);
+		$("#legende-" + cle).prop("hidden", true);
+	}
+	// jqPlot plante avec un tableau vide : on affiche un message à la place
+	if (presentes.length === 0) {
+		div.html('<p class="vide">Aucune mesure le ' + formatJour(r.jour) + ".</p>");
+		return;
+	}
+
+	var minuit = new Date(r.jour + "T00:00:00").getTime();   // minuit, heure locale
+	var donnees = [], series = [];
+	var axes = {
+		xaxis: {
+			renderer: $.jqplot.DateAxisRenderer,
+			min: minuit,                 // l'axe couvre toute la journée, de 0 h à 24 h
+			max: minuit + JOUR_MS,
+			tickInterval: "2 hours",
+			tickOptions: { formatString: "%H:%M", showGridline: false }
+		}
+	};
+	presentes.forEach(function (cle, i) {
+		var m = mesures[cle];
+		var axe = (i === 0) ? "yaxis" : "y2axis";
+		var echelle = bornes(r[cle], m.marge);
+		donnees.push(r[cle]);
+		series.push({ color: couleur(m.couleur), yaxis: axe });
+		axes[axe] = {
+			label: m.titre + " (" + m.unite + ")",
+			labelRenderer: $.jqplot.CanvasAxisLabelRenderer,
+			labelOptions: styleLibelle(),
+			min: echelle.min,
+			max: echelle.max,
+			numberTicks: echelle.graduations,
+			tickOptions: { formatString: "%.0f", showGridline: i === 0 }   // une seule grille, celle de gauche
+		};
+		$("#legende-" + cle).prop("hidden", false);
+	});
+
+	grapheJour = $.jqplot("graphJour", donnees, {
+		title: formatJour(r.jour),
+		seriesDefaults: { lineWidth: 2, shadow: false, markerOptions: { size: 4, shadow: false } },
+		series: series,
+		axes: axes,
+		grid: styleGrille()
+	});
+}
+
+// ---------- Alarme ----------
+// Message Alerte de Node-RED :
+// {"active": bool, "causes": {cause: {valeur, seuil, date}}, "depasse": {cause: bool}, "nouvelle": cause ou null}
+function recevoirAlerte(payload) {
+	var a = lireJSON(payload);
+	if (!a) return;
+	var avant = alerte;
+	alerte = a;
+
+	if (a.active && a.nouvelle) {
+		ajouterActivite("alarme", "Alarme : " + libelle(a.nouvelle));
+	} else if (!a.active && avant && avant.active) {
+		ajouterActivite("rearmement", "Alarme réarmée par le conservateur");
+	}
+
+	majEtatAlarme();
+	if (!a.active) {
+		fermerPopup();              // réarmée : plus rien à signaler
+	} else if (a.nouvelle) {
+		afficherPopup(a);           // une nouvelle cause vient de déclencher
+		sirene();
+	}
+}
+
+function libelle(cause) {
+	return (CAUSES[cause] || { libelle: cause }).libelle;
+}
+
+function aDepasse(a) {
+	for (var cause in (a.depasse || {})) {
+		if (a.depasse[cause]) return true;
+	}
+	return false;
+}
+
+// "Température trop élevée : 28.3 °C (seuil 27 °C)"
+function texteCause(cause, valeur, seuil) {
+	var info = CAUSES[cause] || { libelle: cause, unite: "" };
+	var mesure = (cause === "vol") ? "écart de " + Math.round(valeur) : Number(valeur).toFixed(1);
+	return info.libelle + " : " + mesure + " " + info.unite + " (seuil " + seuil + " " + info.unite + ")";
+}
+
+// Même texte, suivi de l'heure : "... à 14:02:11"
+function decrireCause(cause, c) {
+	return texteCause(cause, c.valeur, c.seuil) + " à " + new Date(c.date).toLocaleTimeString("fr-FR");
+}
+
+// Met à jour tout ce qui dépend de l'état de l'alarme : bandeau, tuile, cloche, accueil, vignette rouge
+function majEtatAlarme() {
+	var a = alerte;
+	var actif = !!(a && a.active);
+	var depasse = !!(a && !actif && aDepasse(a));
+	var noms = [], encore = [], cause;
+	if (actif) {
+		for (cause in a.causes) noms.push(libelle(cause));
+	}
+	if (depasse) {
+		for (cause in a.depasse) {
+			if (a.depasse[cause]) encore.push((CAUSES[cause] || { sujet: cause }).sujet);
+		}
+	}
+
+	var bandeau = $("#bandeau");
+	if (actif) {
+		bandeau.attr("class", "bandeau alarme").prop("hidden", false);
+		$("#bandeauTexte").text("ALARME EN COURS : " + noms.join(", ") + " — sirène allumée");
+		$("#bandeauVoir").prop("hidden", false);
+	} else if (depasse) {
+		bandeau.attr("class", "bandeau attention").prop("hidden", false);
+		$("#bandeauTexte").text("Alarme réarmée, mais " + encore.join(" et ") + " reste au-dessus du seuil");
+		$("#bandeauVoir").prop("hidden", true);
+	} else {
+		bandeau.prop("hidden", true);
+	}
+
+	$("#tuileSecurite").attr("class", "tuile " + (actif ? "tuile-rouge" : depasse ? "tuile-beige" : "tuile-vert"));
+	$("#valSecurite").text(!a ? "--" : actif ? "Alarme !" : depasse ? "Vigilance" : "Protégé");
+	$("#infoSecurite").text(!a ? "état inconnu" : actif ? noms.join(", ") : depasse ? "seuil encore dépassé" : "sirène éteinte");
+	$("#accueilEtat").text(!a ? "En attente de l'état de l'alarme…"
+		: actif ? "Alarme en cours : intervention nécessaire."
+		: "La Joconde est sous surveillance.");
+
+	$("#badge").text(noms.length).prop("hidden", noms.length === 0);
+	$("body").toggleClass("en-alarme", actif);
+}
+
+function afficherPopup(a) {
+	// L'image et le titre sont ceux de la cause qui vient de se déclencher ; la liste reprend toutes les alarmes en cours
+	var principale = (a.nouvelle && a.causes[a.nouvelle]) ? a.nouvelle : Object.keys(a.causes)[0];
+	var scene = CAUSES[principale] || { titre: "Alarme", message: "", image: "" };
+	$("#popupImage").css("background-image", scene.image ? "url('" + scene.image + "')" : "none");
+	$("#popupTitre").text(scene.titre);
+	$("#popupMessage").text(scene.message);
+
+	var liste = $("#popupListe").empty();
+	for (var cause in a.causes) {
+		$("<li>").toggleClass("nouvelle", cause === principale)
+			.text(decrireCause(cause, a.causes[cause]))   // .text() : pas d'injection HTML
+			.appendTo(liste);
+	}
+	$("#popup").css("display", "flex");
+	$("#popupRearmer").focus();
+}
+
+function fermerPopup() {
+	$("#popup").hide();
+}
+
+function allerAuRearmement() {
+	fermerPopup();
+	document.getElementById("conservateur").scrollIntoView({ behavior: "smooth", block: "start" });
+	setTimeout(function () { $("#code").focus(); }, 500);
+}
+
+// Sirène de 3 s jouée par le navigateur (s'il y a eu au moins un clic sur la page)
+function debloquerAudio() {
+	if (audio) return;
+	var Contexte = window.AudioContext || window.webkitAudioContext;
+	if (!Contexte) return;
+	try {
+		audio = new Contexte();
+	} catch (e) {
+		audio = null;
+	}
+}
+
+function sirene() {
+	if (!audio || audio.state !== "running") return;
+	var oscillateur = audio.createOscillator(), volume = audio.createGain(), t = audio.currentTime;
+	oscillateur.type = "square";
+	volume.gain.value = 0.05;
+	oscillateur.connect(volume);
+	volume.connect(audio.destination);
+	for (var i = 0; i < 8; i++) {
+		oscillateur.frequency.setValueAtTime(i % 2 ? 640 : 960, t + i * 0.35);   // deux tons alternés
+	}
+	oscillateur.start(t);
+	oscillateur.stop(t + 2.8);
+}
+
+// ---------- Santé du système (anneau en haut à droite) ----------
+// Message de Node-RED sur BLE : {"etat": "connected" | "disconnected" | "error" | "timeout", "date": ISO}
+// Node-RED ne le publie que quand l'état change, avec retain : on a l'état actuel dès la connexion.
+function recevoirLiaisonBLE(payload) {
+	var l = lireJSON(payload);
+	if (!l || !l.etat) return;
+	var heure = new Date(l.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+	if (!liaisonBLE) {
+		ajouterActivite(l.etat === "connected" ? "info" : "refus",
+			"Liaison Bluetooth " + (l.etat === "connected" ? "établie" : "coupée") + " depuis " + heure);
+	} else if (l.etat !== liaisonBLE.etat) {
+		ajouterActivite(l.etat === "connected" ? "rearmement" : "refus",
+			l.etat === "connected" ? "Liaison Bluetooth rétablie" : "Liaison Bluetooth perdue");
+	}
+	liaisonBLE = l;
+	majSante();
+}
+
+function texteLiaisonBLE(l) {
+	var heure = new Date(l.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+	var etats = { connected: "Connectée", disconnected: "Déconnectée", error: "Erreur de connexion", timeout: "Délai dépassé" };
+	return (etats[l.etat] || l.etat) + " depuis " + heure;
+}
+
+function majSante() {
+	var maintenant = Date.now();
+	var derniere = Math.max(mesures.temp.derniere, mesures.hum.derniere);
+	var age = Math.round((maintenant - derniere) / 1000);
+	var etats = [
+		{ nom: "Broker MQTT", etat: connecte ? "ok" : "crit", texte: connecte ? "Connecté" : "Déconnecté" },
+		// État réel de la liaison radio, annoncé par Node-RED
+		{ nom: "Liaison BLE",
+		  etat: !liaisonBLE ? "inconnu" : liaisonBLE.etat === "connected" ? "ok" : "crit",
+		  texte: !liaisonBLE ? "État inconnu" : texteLiaisonBLE(liaisonBLE) },
+		// Déduit de l'arrivée des mesures : vérifie toute la chaîne capteur -> BLE -> Node-RED -> MQTT -> page
+		{ nom: "Flux de mesures",
+		  etat: !derniere ? "inconnu" : age < 5 ? "ok" : age < 30 ? "warn" : "crit",
+		  texte: !derniere ? "En attente de mesures" : "Dernière mesure il y a " + age + " s" },
+		{ nom: "Alarme",
+		  etat: !alerte ? "inconnu" : alerte.active ? "crit" : aDepasse(alerte) ? "warn" : "ok",
+		  texte: !alerte ? "État inconnu" : alerte.active ? "Alarme en cours" : aDepasse(alerte) ? "Seuil encore dépassé" : "Armée" },
+		{ nom: "Seuils", etat: seuils ? "ok" : "inconnu",
+		  texte: seuils ? seuils.temp + " °C · " + seuils.hum + " % · " + seuils.mvt + " mg" : "Non reçus" }
+	];
+
+	var liste = $("#santeListe").empty(), nbOk = 0;
+	etats.forEach(function (e, i) {
+		$("#segment" + i).attr("class", "segment " + e.etat);
+		if (e.etat === "ok") nbOk++;
+		$("<li>").append($('<span class="point">').addClass(e.etat))
+			.append($('<span class="nom">').text(e.nom))
+			.append($('<span class="etat">').text(e.texte))
+			.appendTo(liste);
+	});
+	$("#santeCompte").text(nbOk + "/" + etats.length);
+
+	$("#accueilMesure").text(!derniere ? "" : "Dernière mesure il y a " + age + " s");
+}
+
+// ---------- Activité récente ----------
+function ajouterActivite(type, texte) {
+	activites.unshift({ type: type, texte: texte, heure: new Date() });
+	if (activites.length > 7) activites.pop();
+
+	var liste = $("#activite").empty();
+	activites.forEach(function (a) {
+		$("<li>").append($('<span class="icone-activite">').addClass(a.type).text(ICONES_ACTIVITE[a.type] || "•"))
+			.append($('<span class="texte-activite">').text(a.texte))
+			.append($('<span class="heure-activite">').text(a.heure.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })))
+			.appendTo(liste);
+	});
+}
+
+// ---------- Espace conservateur ----------
+function recevoirSeuils(payload) {
+	var s = lireJSON(payload);
+	if (!s) return;
+	var texte = s.temp + " °C · " + s.hum + " % · " + s.mvt + " mg";
+	if (!seuils) {
+		ajouterActivite("info", "Seuils en vigueur : " + texte);
+	} else if (seuils.temp !== s.temp || seuils.hum !== s.hum || seuils.mvt !== s.mvt) {
+		ajouterActivite("seuils", "Seuils modifiés : " + texte);
+	}
+	seuils = s;
+
+	for (var cle in mesures) {
+		var m = mesures[cle];
+		$("#" + m.champSeuil).text("seuil " + s[cle] + " " + m.unite);
+		if (m.points.length) majTuile(m, m.points[m.points.length - 1][1]);
+	}
+	$("#saisieTemp").val(s.temp);
+	$("#saisieHum").val(s.hum);
+	$("#saisieMvt").val(s.mvt);
+}
+
+function lireCode() {
+	var code = $("#code").val();
+	if (!code) afficherRetour("Saisis d'abord le code du conservateur.", "erreur");
+	return code;
+}
+
+function envoyerSeuils() {
+	var code = lireCode();
+	if (!code) return;
+	var demande = {
+		code: code,
+		temp: parseFloat($("#saisieTemp").val()),
+		hum:  parseFloat($("#saisieHum").val()),
+		mvt:  parseFloat($("#saisieMvt").val())
+	};
+	if (isNaN(demande.temp) || isNaN(demande.hum) || isNaN(demande.mvt)) {
+		afficherRetour("Seuils invalides : remplis les trois champs.", "erreur");
+		return;
+	}
+	if (publier(TOPIC_SEUILS_SET, JSON.stringify(demande))) {
+		$("#code").val("");      // on ne garde pas le code affiché dans la page
+		afficherRetour("Demande envoyée…");
+	}
+}
+
+function rearmer() {
+	var code = lireCode();
+	if (!code) return;
+	if (publier(TOPIC_REARM, code)) {
+		$("#code").val("");
+		afficherRetour("Demande envoyée…");
+	}
+}
+
+// Réponse de Node-RED sur Retour ; les refus sont aussi notés dans l'activité récente
+function recevoirRetour(texte) {
+	afficherRetour(texte);
+	if (/incorrect|invalide/i.test(texte)) ajouterActivite("refus", texte);
+}
+
+// En rouge si c'est un refus, en vert si c'est un succès (sauf classe imposée)
+function afficherRetour(texte, classe) {
+	if (classe === undefined) {
+		classe = /incorrect|invalide/i.test(texte) ? "erreur" : (/enregistr|réarmée/i.test(texte) ? "ok" : "");
+	}
+	$("#retour").text(texte).attr("class", classe);
+}
+
+// ---------- Historique ----------
+function rechercherHistorique() {
+	var code = lireCode();
+	if (!code) {
+		$("#histoInfo").text("Saisis le code dans l'espace conservateur.");
+		return;
+	}
+	var demande = {
+		code: code,
+		debut: $("#histoDebut").val(),
+		fin:   $("#histoFin").val(),
+		type:  $("#histoType").val(),
+		cause: $("#histoCause").prop("disabled") ? "toutes" : $("#histoCause").val()
+	};
+	if (demande.debut && demande.fin && demande.debut > demande.fin) {   // le format AAAA-MM-JJ se compare comme du texte
+		$("#histoInfo").text("La date de début est après la date de fin.");
+		return;
+	}
+	if (publier(TOPIC_HISTO_REQ, JSON.stringify(demande))) {
+		afficherRetour("");
+		$("#histoInfo").text("Recherche en cours…");
+	}
+}
+
+// Réponse de Node-RED : {"limite": 200, "evenements": [{date (ms), type, cause, causes, valeur, seuil, seuils}, ...]}
+function recevoirHistorique(payload) {
+	var r = lireJSON(payload);
+	if (!r) {
+		$("#histoInfo").text("Réponse illisible reçue sur " + TOPIC_HISTO);
+		return;
+	}
+	var liste = r.evenements || [];
+	var corps = $("#histoTable tbody").empty();
+	liste.forEach(function (e) {
+		var d = new Date(e.date);
+		$("<tr>")
+			.append($("<td>").text(d.toLocaleDateString("fr-FR")))
+			.append($("<td>").text(d.toLocaleTimeString("fr-FR")))
+			.append($("<td>").append($('<span class="pilule">').addClass(e.type).text(TYPES[e.type] || e.type)))
+			.append($("<td>").text(detailEvenement(e)))
+			.appendTo(corps);
+	});
+
+	var info = liste.length + (liste.length > 1 ? " événements trouvés" : " événement trouvé");
+	if (liste.length >= r.limite) {
+		info += " : seuls les " + r.limite + " plus récents sont affichés, affine les filtres";
+	}
+	$("#histoInfo").text(info);
+	$("#histoTable").prop("hidden", liste.length === 0);
+	ajouterActivite("info", "Historique consulté (" + liste.length + " événements)");
+}
+
+function detailEvenement(e) {
+	if (e.type === "alarme") {
+		return texteCause(e.cause, e.valeur, e.seuil);
+	}
+	if (e.type === "rearmement") {
+		return (e.causes && e.causes.length) ? "Alarmes acquittées : " + e.causes.map(libelle).join(", ") : "Aucune alarme en cours";
+	}
+	if (e.type === "seuils" && e.seuils) {
+		return "Température " + e.seuils.temp + " °C, humidité " + e.seuils.hum + " %, mouvement " + e.seuils.mvt + " mg";
+	}
+	return "";
+}
+
+// ---------- Thème clair / sombre ----------
+function appliquerTheme(theme) {
+	document.documentElement.setAttribute("data-theme", theme);
+	$("#themeClair").toggleClass("actif", theme === "light");
+	$("#themeSombre").toggleClass("actif", theme === "dark");
+	try {
+		localStorage.setItem("theme", theme);
+	} catch (e) { /* stockage indisponible : le thème ne sera simplement pas mémorisé */ }
+
+	// Les couleurs des graphiques sont fixées au moment du dessin : on les redessine
+	for (var cle in mesures) {
+		if (mesures[cle].points.length) dessiner(mesures[cle], Date.now());
+	}
+	dessinerJournee();
+}
+
+// ---------- Horloge : chaque seconde ----------
+var clignotement = false;
+function chaqueSeconde() {
+	var maintenant = new Date();
+	$("#horloge").text(maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+		+ " — " + maintenant.toLocaleTimeString("fr-FR"));
+	majSante();
+
+	// Le titre de l'onglet clignote pendant une alarme, pour attirer l'attention même sur un autre onglet
+	clignotement = !clignotement;
+	document.title = (alerte && alerte.active && clignotement) ? "⚠ ALARME — " + TITRE_PAGE : TITRE_PAGE;
+}
+
+// ---------- Démarrage ----------
+$(document).ready(function () {
+	var theme = "dark";
+	try {
+		theme = localStorage.getItem("theme") || "dark";
+	} catch (e) { /* on garde le thème sombre */ }
+	appliquerTheme(theme);
+	$("#themeClair").click(function () { appliquerTheme("light"); });
+	$("#themeSombre").click(function () { appliquerTheme("dark"); });
+
+	MQTTconnect();
+	chaqueSeconde();
+	setInterval(chaqueSeconde, 1000);
+	$(document).one("click keydown", debloquerAudio);
+
+	$("#jour").val(aujourdhui());
+	$("#afficherJour").click(function () { demanderJournee(); });
+	$("#jourAujourdhui").click(function () { demanderJournee(aujourdhui()); });
+	$("#jourHier").click(function () { demanderJournee(ilYA(1)); });
+
+	$("#envoyerSeuils").click(envoyerSeuils);
+	$("#rearmer").click(rearmer);
+
+	$("#histoDebut").val(ilYA(7));
+	$("#histoFin").val(aujourdhui());
+	$("#rechercherHisto").click(rechercherHistorique);
+	// Les changements de seuils n'ont pas de cause : le filtre "cause" n'a pas de sens pour eux
+	$("#histoType").change(function () {
+		$("#histoCause").prop("disabled", $(this).val() === "seuils");
+	});
+
+	$("#fermerPopup").click(fermerPopup);
+	$("#popupRearmer, #bandeauRearmer").click(allerAuRearmement);
+	$("#bandeauVoir, #cloche").click(function () {
+		if (alerte && alerte.active) afficherPopup(alerte);
+	});
+	$(document).keydown(function (e) {
+		if (e.key === "Escape") fermerPopup();
+	});
+	$(".lateral a").click(function () {
+		$(".lateral a").removeClass("actif");
+		$(this).addClass("actif");
+	});
+});
+</script>
+</head>
+
+<body>
+<nav class="lateral" aria-label="Navigation">
+	<div class="logo" aria-hidden="true">ML</div>
+	<a href="#tableau" class="actif" title="Tableau de bord" aria-label="Tableau de bord">
+		<svg class="icone" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3" /></svg>
+	</a>
+	<a href="#journee" title="Affichage d'une journée" aria-label="Affichage d'une journée">
+		<svg class="icone" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+	</a>
+	<a href="#conservateur" title="Espace conservateur" aria-label="Espace conservateur">
+		<svg class="icone" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>
+	</a>
+	<a href="#historique" title="Historique" aria-label="Historique">
+		<svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+	</a>
+</nav>
+
+<div class="page">
+	<header class="haut">
+		<div class="titre-site">
+			<h1>Musée — Salle de La Joconde</h1>
+			<span id="statut" class="pastille">Connexion au broker…</span>
+		</div>
+		<div class="actions-haut">
+			<div class="theme" role="group" aria-label="Thème">
+				<button id="themeClair" aria-label="Thème clair">
+					<svg class="icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+				</button>
+				<button id="themeSombre" aria-label="Thème sombre">
+					<svg class="icone" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+				</button>
+			</div>
+			<button id="cloche" class="cloche" aria-label="Alarmes en cours">
+				<svg class="icone" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+				<span id="badge" class="badge" hidden>0</span>
+			</button>
+			<div class="avatar" aria-hidden="true">C</div>
+		</div>
+	</header>
+
+	<div id="bandeau" class="bandeau" hidden>
+		<span id="bandeauTexte"></span>
+		<button id="bandeauVoir" class="bouton">Voir l'alerte</button>
+		<button id="bandeauRearmer" class="bouton">Réarmer</button>
+	</div>
+
+	<main class="grille" id="tableau">
+		<section class="carte accueil c3">
+			<h2>Bonjour, conservateur</h2>
+			<p id="accueilEtat" style="margin: 0">En attente de l'état de l'alarme…</p>
+			<span id="horloge" class="doux"></span>
+			<span id="accueilMesure" class="doux"></span>
+		</section>
+
+		<section class="tuiles c5">
+			<div class="tuile tuile-bleu">
+				<div class="tuile-haut">
+					<svg class="anneau" viewBox="0 0 36 36" aria-hidden="true">
+						<circle class="anneau-fond" cx="18" cy="18" r="15.9155" />
+						<circle id="anneauTemp" class="anneau-valeur ok" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100" />
+					</svg>
+					<span id="valTemp" class="tuile-valeur">--</span>
+				</div>
+				<span class="tuile-libelle">Température · <span id="infoSeuilTemp">seuil --</span></span>
+			</div>
+			<div class="tuile tuile-beige">
+				<div class="tuile-haut">
+					<svg class="anneau" viewBox="0 0 36 36" aria-hidden="true">
+						<circle class="anneau-fond" cx="18" cy="18" r="15.9155" />
+						<circle id="anneauHum" class="anneau-valeur ok" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100" />
+					</svg>
+					<span id="valHum" class="tuile-valeur">--</span>
+				</div>
+				<span class="tuile-libelle">Humidité · <span id="infoSeuilHum">seuil --</span></span>
+			</div>
+			<div id="tuileSecurite" class="tuile tuile-vert">
+				<div class="tuile-haut">
+					<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+					<span id="valSecurite" class="tuile-valeur">--</span>
+				</div>
+				<span class="tuile-libelle">Sécurité · <span id="infoSecurite">état inconnu</span></span>
+			</div>
+		</section>
+
+		<section class="carte c4">
+			<div class="entete-carte"><h2>Santé du système</h2></div>
+			<div class="sante">
+				<div class="donut">
+					<svg viewBox="0 0 36 36" aria-hidden="true">
+						<!-- 5 arcs de 18 % (avec un petit espace), décalés d'un cinquième de tour chacun, en partant du haut -->
+						<circle id="segment0" class="segment" cx="18" cy="18" r="15.9155" stroke-dasharray="18 82" stroke-dashoffset="25" />
+						<circle id="segment1" class="segment" cx="18" cy="18" r="15.9155" stroke-dasharray="18 82" stroke-dashoffset="5" />
+						<circle id="segment2" class="segment" cx="18" cy="18" r="15.9155" stroke-dasharray="18 82" stroke-dashoffset="-15" />
+						<circle id="segment3" class="segment" cx="18" cy="18" r="15.9155" stroke-dasharray="18 82" stroke-dashoffset="-35" />
+						<circle id="segment4" class="segment" cx="18" cy="18" r="15.9155" stroke-dasharray="18 82" stroke-dashoffset="-55" />
+					</svg>
+					<div class="donut-centre"><strong id="santeCompte">0/5</strong><span class="doux">en ordre</span></div>
+				</div>
+				<ul id="santeListe" class="liste-sante"></ul>
+			</div>
+		</section>
+
+		<section class="carte c4">
+			<div class="entete-carte"><h2>Température — temps réel</h2><span class="doux">20 dernières secondes</span></div>
+			<div id="graphTemp" class="graphe"><p class="vide">En attente des mesures…</p></div>
+		</section>
+
+		<section class="carte c4">
+			<div class="entete-carte"><h2>Humidité — temps réel</h2><span class="doux">20 dernières secondes</span></div>
+			<div id="graphHum" class="graphe"><p class="vide">En attente des mesures…</p></div>
+		</section>
+
+		<section class="carte c4">
+			<div class="entete-carte"><h2>Activité récente</h2><span class="doux">depuis l'ouverture de la page</span></div>
+			<ul id="activite" class="liste-activite"><li class="doux">Aucune activité pour l'instant.</li></ul>
+		</section>
+
+		<section class="carte c8" id="journee">
+			<div class="entete-carte">
+				<h2>Affichage d'une journée</h2>
+				<div class="controles">
+					<button id="jourHier" class="bouton">Hier</button>
+					<button id="jourAujourdhui" class="bouton">Aujourd'hui</button>
+					<input type="date" id="jour" aria-label="Date à afficher" />
+					<button id="afficherJour" class="bouton principal">Afficher</button>
+				</div>
+			</div>
+			<div>
+				<span id="legende-temp" class="legende" hidden><i style="background: var(--orange)"></i>Température (axe de gauche)</span>
+				<span id="legende-hum" class="legende" hidden><i style="background: var(--bleu)"></i>Humidité (axe de droite)</span>
+				<span id="infoJour" class="doux"></span>
+			</div>
+			<div id="graphJour" class="graphe graphe-jour"><p class="vide">Choisis une date puis clique sur « Afficher ».</p></div>
+		</section>
+
+		<section class="carte c4 conservateur" id="conservateur">
+			<div class="entete-carte"><h2>Espace conservateur</h2></div>
+			<label>Code du conservateur <input type="password" id="code" autocomplete="off" /></label>
+			<p id="retour"></p>
+			<h3>Seuils d'alarme</h3>
+			<div class="ligne">
+				<label>Température (°C) <input type="number" id="saisieTemp" step="0.5" /></label>
+				<label>Humidité (%) <input type="number" id="saisieHum" step="1" /></label>
+				<label>Mouvement (mg) <input type="number" id="saisieMvt" step="10" /></label>
+			</div>
+			<button id="envoyerSeuils" class="bouton principal">Enregistrer les seuils</button>
+			<h3>Sirène</h3>
+			<button id="rearmer" class="bouton danger">Réarmer l'alarme</button>
+		</section>
+
+		<section class="carte c12" id="historique">
+			<div class="entete-carte">
+				<h2>Historique des événements</h2>
+				<span class="doux">Utilise le code saisi dans l'espace conservateur</span>
+			</div>
+			<div class="ligne">
+				<label>Du <input type="date" id="histoDebut" /></label>
+				<label>Au <input type="date" id="histoFin" /></label>
+				<label>Type
+					<select id="histoType">
+						<option value="tous">Tous</option>
+						<option value="alarme">Alarmes</option>
+						<option value="rearmement">Réarmements</option>
+						<option value="seuils">Changements de seuils</option>
+					</select>
+				</label>
+				<label>Cause
+					<select id="histoCause">
+						<option value="toutes">Toutes</option>
+						<option value="temperature">Température</option>
+						<option value="humidite">Humidité</option>
+						<option value="vol">Vol</option>
+					</select>
+				</label>
+				<button id="rechercherHisto" class="bouton principal">Rechercher</button>
+			</div>
+			<p id="histoInfo" class="doux"></p>
+			<div class="histo">
+				<table id="histoTable" hidden>
+					<thead><tr><th>Date</th><th>Heure</th><th>Événement</th><th>Détail</th></tr></thead>
+					<tbody></tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+</div>
+
+<!-- Pop-up d'alarme, affichée par-dessus la page avec l'image de la cause -->
+<div id="popup" class="fond-popup" role="alertdialog" aria-modal="true" aria-labelledby="popupTitre">
+	<div class="popup">
+		<div id="popupImage" class="popup-image">
+			<div class="popup-titres">
+				<span class="etiquette">ALERTE</span>
+				<h2 id="popupTitre">Alarme</h2>
+				<p id="popupMessage"></p>
+			</div>
+		</div>
+		<div class="popup-corps">
+			<strong>Alarmes en cours</strong>
+			<ul id="popupListe"></ul>
+			<span class="doux">Seul le conservateur peut couper la sirène et réarmer l'alarme.</span>
+			<div class="popup-actions">
+				<button id="popupRearmer" class="bouton danger">Aller au réarmement</button>
+				<button id="fermerPopup" class="bouton">Fermer</button>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

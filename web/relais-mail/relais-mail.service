@@ -1,0 +1,16 @@
+# Service utilisateur : lance le relais automatiquement avec la session.
+# Installation :
+#   mkdir -p ~/.config/systemd/user && cp relais-mail.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now relais-mail
+# Journal : journalctl --user -u relais-mail -f
+# Adapter le chemin de ExecStart si le dépôt n'est pas cloné dans ~/ProjetIOT (%h = dossier personnel).
+[Unit]
+Description=Relais des alarmes du musée vers Brevo
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/ProjetIOT/web/relais-mail/relais_mail.py
+Restart=always
+
+[Install]
+WantedBy=default.target
